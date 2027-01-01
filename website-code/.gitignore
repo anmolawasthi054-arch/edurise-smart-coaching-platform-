@@ -1,0 +1,14 @@
+node_modules/
+dist/
+.space-build/
+.space-build-*/
+.harness/
+audits/
+app.db
+app.db-shm
+app.db-wal
+blobs/
+.env
+.env.*
+*.log
+.DS_Store

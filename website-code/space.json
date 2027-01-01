@@ -1,0 +1,8 @@
+{
+  "description": "EDURISE smart coaching website and admission platform with separate pages for board and school foundation, JEE and NEET, government job, and professional skill coaching, including faculty profiles with introduction videos, an AI assistant, and an owner panel.",
+  "entry": "client/dist/index.html",
+  "name": "EDURISE Smart Coaching Platform",
+  "platformVersion": 33,
+  "runtime": "typescript",
+  "slug": "edurise-smart-coaching-platform"
+}
