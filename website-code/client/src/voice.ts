@@ -80,20 +80,39 @@ function recordedElement(): HTMLAudioElement {
   recordedEl.volume = 1;
   return recordedEl;
 }
-/* Tap के अंदर बुलाएँ — आवाज़ उसी क्षण शुरू होती है */
+/* Tap के अंदर बुलाएँ — आवाज़ उसी क्षण शुरू होती है।
+ * Static demo में recorded clip अलग file में रहती है (assets/media/…),
+ * ताकि पहला page हल्का खुले; clip तभी download होती है जब आवाज़ माँगी जाए।
+ * Loader का resolver उसे blob URL में बदलकर देता है। Data URI (artifact)
+ * सीधे चलता है। */
+let recordedToken = 0;
 export function playRecorded(src: string): void {
   stopSpeech();
   const audio = recordedElement();
   recordedError = false;
-  if (recordedSrc !== src) {
-    recordedSrc = src;
-    audio.src = src;
-  } else if (audio.readyState > 0) {
-    try { audio.currentTime = 0; } catch { /* ignore */ }
+  const token = ++recordedToken;
+  const start = (url: string) => {
+    if (token !== recordedToken) return;
+    if (recordedSrc !== url) {
+      recordedSrc = url;
+      audio.src = url;
+    } else if (audio.readyState > 0) {
+      try { audio.currentTime = 0; } catch { /* ignore */ }
+    }
+    audio.load();
+    const p = audio.play();
+    if (p) p.catch(() => { recordedError = true; emitRecorded("error"); });
+  };
+  const resolve = (window as unknown as {
+    __eduriseResolveMedia?: (s: string) => Promise<string>;
+  }).__eduriseResolveMedia;
+  if (resolve && src.startsWith("assets/media/")) {
+    resolve(src).then(start).catch(() => {
+      if (token === recordedToken) { recordedError = true; emitRecorded("error"); }
+    });
+  } else {
+    start(src);
   }
-  audio.load();
-  const p = audio.play();
-  if (p) p.catch(() => { recordedError = true; emitRecorded("error"); });
 }
 export function stopRecorded(): void {
   if (recordedEl && !recordedEl.paused) recordedEl.pause();
