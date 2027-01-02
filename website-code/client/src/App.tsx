@@ -1107,18 +1107,30 @@ function EnquiryForm({ site, lang, initial, onClose }: {
     submit.mutate();
   };
 
+  /* Escape दबाने पर भी फॉर्म बंद हो */
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => { if (e.key === "Escape") onClose(); };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [onClose]);
+
   return (
     <div className="fixed inset-0 z-[70] flex items-end justify-center bg-black/75 backdrop-blur-sm sm:items-center sm:p-6"
-      role="dialog" aria-label={initial.kind === "demo" ? L.bookDemo : L.enquire}>
-      <div className="page-in max-h-[94vh] w-full max-w-lg overflow-y-auto rounded-t-3xl bg-[var(--bg2)] sm:rounded-3xl">
+      role="dialog" aria-modal="true" aria-label={initial.kind === "demo" ? L.bookDemo : L.enquire}
+      onClick={onClose}>
+      {/* Cross बटन scroll होने वाले हिस्से के बाहर है — फॉर्म कितना भी scroll हो,
+          cross हमेशा ऊपर दाएँ कोने में दिखेगा और दबेगा। बाहर tap करने से भी बंद होगा। */}
+      <div className="page-in relative flex max-h-[94dvh] w-full max-w-lg flex-col rounded-t-3xl bg-[var(--bg2)] sm:rounded-3xl"
+        onClick={(e) => e.stopPropagation()}>
+        <button type="button" onClick={onClose} aria-label={hi ? "बंद करें" : "Close"}
+          className="absolute right-3 top-3 z-30 flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-white/40 bg-black/70 text-white shadow-lg transition hover:bg-black/90 active:scale-95">
+          <X size={22} strokeWidth={2.5} />
+        </button>
+        <div className="overflow-y-auto rounded-t-3xl sm:rounded-3xl">
         <div className="relative overflow-hidden">
-          <img src={IMAGES[meta.hero]} alt="" aria-hidden="true" className="kenburns absolute inset-0 h-full w-full object-cover opacity-45" />
-          <div className="absolute inset-0 bg-gradient-to-t from-[var(--bg2)] to-transparent" />
-          <div className="relative p-6 pb-4">
-            <button type="button" onClick={onClose} aria-label={hi ? "बंद करें" : "Close"}
-              className="absolute right-4 top-4 flex h-10 w-10 items-center justify-center rounded-full bg-black/55 text-white">
-              <X size={20} />
-            </button>
+          <img src={IMAGES[meta.hero]} alt="" aria-hidden="true" className="kenburns pointer-events-none absolute inset-0 h-full w-full object-cover opacity-45" />
+          <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[var(--bg2)] to-transparent" />
+          <div className="relative p-6 pb-4 pr-16">
             <h2 className="font-display text-2xl font-extrabold text-white drop-shadow">
               {initial.kind === "demo" ? L.bookDemo : L.enquire}
             </h2>
@@ -1191,8 +1203,13 @@ function EnquiryForm({ site, lang, initial, onClose }: {
               style={{ background: meta.accent }}>
               <Send size={15} /> {submit.isPending ? (hi ? "भेजा जा रहा है…" : "Sending…") : L.send}
             </button>
+            <button type="button" onClick={onClose}
+              className="flex w-full items-center justify-center gap-1.5 rounded-2xl border border-[var(--border)] px-4 py-3 font-display text-base font-bold text-[var(--dim)] transition hover:bg-white/5 hover:text-white active:scale-[0.99]">
+              <X size={15} /> {hi ? "बंद करें" : "Close"}
+            </button>
           </form>
         )}
+        </div>
       </div>
     </div>
   );
